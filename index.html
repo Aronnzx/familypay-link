@@ -2,28 +2,54 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1026">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://family-pay-italia.aronbaby.chatgpt.site; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Family Pay</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1026; color: #f1f5ff; font: 1rem system-ui, sans-serif; }
-    main { width: min(24rem, 88vw); text-align: center; }
-    h1 { font-size: 2.3rem; margin: 0 0 1.5rem; }
-    a { display: inline-block; padding: .85rem 1.3rem; border-radius: .8rem; background: #3c58eb; color: white; text-decoration: none; font-weight: 650; }
+    body { margin: 0; color: #f0f5ff; background: #0b1026; font: 1rem system-ui, sans-serif; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    main { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: .6rem; padding: 1.5rem; text-align: center; }
+    h1, p { margin: 0; }
+    a { display: inline-block; margin-top: .6rem; padding: .8rem 1.15rem; color: white; border-radius: .65rem; background: #3c58eb; text-decoration: none; font-weight: 650; }
+    [hidden] { display: none; }
   </style>
 </head>
 <body>
-  <main>
+  <iframe id="app" title="Family Pay" hidden allow="clipboard-write"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-protocols"></iframe>
+  <main id="loading">
     <h1>Family Pay</h1>
-    <a id="open-app" href="https://family-pay-italia.aronbaby.chatgpt.site/">Apri Family Pay</a>
+    <p id="status" role="status">Apertura di Family Pay…</p>
+    <a id="direct" href="https://family-pay-italia.aronbaby.chatgpt.site/" target="_blank" rel="noopener noreferrer">Apri l’app in una scheda separata</a>
   </main>
   <script>
-    const entry = document.getElementById('open-app');
-    const hash = location.hash;
-    if (/^#invito=[A-Za-z0-9_-]{43}$/.test(hash)) entry.hash = hash;
-    location.replace(entry.href);
+    const app = new URL('https://family-pay-italia.aronbaby.chatgpt.site/');
+    const frame = document.getElementById('app');
+    const loading = document.getElementById('loading');
+    const direct = document.getElementById('direct');
+    const allowedLink = /^#(?:invito=[A-Za-z0-9_-]{43}|richiesta=[a-f0-9-]{36}|paga=[a-z]{3,12})$/;
+    function loadApp() {
+      const fragment = allowedLink.test(location.hash) ? location.hash : '';
+      direct.href = app.href + fragment;
+      frame.src = new URL('pages/app', app).href + fragment;
+    }
+    window.addEventListener('message', event => {
+      if (event.origin !== app.origin || event.source !== frame.contentWindow) return;
+      if (event.data === 'family-pay:ready') {
+        frame.hidden = false;
+        loading.hidden = true;
+      }
+      if (event.data === 'family-pay:clear-link') history.replaceState(null, '', location.pathname);
+    });
+    window.addEventListener('hashchange', loadApp);
+    loadApp();
+    setTimeout(() => {
+      if (!loading.hidden) document.getElementById('status').textContent = 'Family Pay non si è aperta qui. Usa il link qui sotto.';
+    }, 9000);
   </script>
 </body>
 </html>
