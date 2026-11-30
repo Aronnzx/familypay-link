@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Family Pay</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1026; color: #f1f5ff; font: 1rem system-ui, sans-serif; }
+    main { width: min(24rem, 88vw); text-align: center; }
+    h1 { font-size: 2.3rem; margin: 0 0 1.5rem; }
+    a { display: inline-block; padding: .85rem 1.3rem; border-radius: .8rem; background: #3c58eb; color: white; text-decoration: none; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Family Pay</h1>
+    <a id="open-app" href="https://family-pay-italia.aronbaby.chatgpt.site/">Apri Family Pay</a>
+  </main>
+  <script>
+    const entry = document.getElementById('open-app');
+    const hash = location.hash;
+    if (/^#invito=[A-Za-z0-9_-]{43}$/.test(hash)) entry.hash = hash;
+    location.replace(entry.href);
+  </script>
+</body>
+</html>
